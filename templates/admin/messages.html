@@ -1,0 +1,50 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1>Contact Messages</h1>
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Message</th>
+      <th>Read</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in messages %}
+    <tr class="{% if not m.is_read %}unread{% endif %}">
+      <td>{{ m.created_at.strftime('%Y-%m-%d %H:%M') if m.created_at else '' }}</td>
+      <td>{{ m.name }}</td>
+      <td>{{ m.email or '-' }}</td>
+      <td class="msg-cell">{{ m.message[:120] }}{% if m.message|length > 120 %}…{% endif %}</td>
+      <td>
+        {% if not m.is_read %}
+        <button class="btn btn-xs mark-read" data-id="{{ m.id }}">Mark read</button>
+        {% else %}✓{% endif %}
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('admin_message_delete', mid=m.id) }}" onsubmit="return confirm('Delete?')">
+          <button type="submit" class="btn btn-xs btn-danger">Del</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No messages</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.mark-read').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    await fetch('/admin/messages/' + btn.dataset.id + '/read', {method: 'POST'});
+    btn.closest('tr').classList.remove('unread');
+    btn.replaceWith(document.createTextNode('✓'));
+  });
+});
+</script>
+{% endblock %}

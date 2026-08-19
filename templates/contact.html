@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ t('contact') }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container narrow">
+    <h1>{{ t('contact_title') }}</h1>
+    <form id="contact-form" class="contact-form">
+      <div class="form-group">
+        <label for="name">{{ t('your_name') }} *</label>
+        <input type="text" id="name" name="name" required maxlength="120" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="email">{{ t('your_email') }} *</label>
+        <input type="email" id="email" name="email" required maxlength="200" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="message">{{ t('your_message') }} *</label>
+        <textarea id="message" name="message" rows="5" required maxlength="2000"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">{{ t('send') }}</button>
+      <div id="contact-result" class="form-result hidden"></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('contact-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  const result = document.getElementById('contact-result');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        message: document.getElementById('message').value,
+      })
+    });
+    const data = await res.json();
+    result.classList.remove('hidden', 'error', 'success');
+    if (data.ok) {
+      result.classList.add('success');
+      result.textContent = data.message || window.SITE_CONFIG.t.message_sent;
+      e.target.reset();
+    } else {
+      result.classList.add('error');
+      result.textContent = data.error || 'Error';
+    }
+  } catch (err) {
+    result.classList.remove('hidden');
+    result.classList.add('error');
+    result.textContent = 'Network error';
+  }
+  btn.disabled = false;
+});
+</script>
+{% endblock %}

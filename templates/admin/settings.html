@@ -1,0 +1,161 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Site Settings</h1>
+<form method="post" class="admin-form" enctype="multipart/form-data">
+
+  <h2>General</h2>
+  <div class="form-group">
+    <label>Site Name</label>
+    <input type="text" name="site_name" value="{{ settings.get('site_name', '') }}">
+  </div>
+  <div class="form-group">
+    <label>Description (AR)</label>
+    <textarea name="site_description_ar" rows="2">{{ settings.get('site_description_ar', '') }}</textarea>
+  </div>
+  <div class="form-group">
+    <label>Description (EN)</label>
+    <textarea name="site_description_en" rows="2">{{ settings.get('site_description_en', '') }}</textarea>
+  </div>
+  <div class="form-group">
+    <label>Products per page (الباقي يروح لصفحة 2 و 3 ...)</label>
+    <input type="number" name="products_per_page" value="{{ settings.get('products_per_page', '24') }}" min="1" max="100">
+  </div>
+  <div class="form-group">
+    <label>Enable Push Notifications</label>
+    <select name="enable_push">
+      <option value="1" {% if settings.get('enable_push') == '1' %}selected{% endif %}>Yes</option>
+      <option value="0" {% if settings.get('enable_push') == '0' %}selected{% endif %}>No</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Maintenance Mode</label>
+    <select name="maintenance">
+      <option value="0" {% if settings.get('maintenance') == '0' %}selected{% endif %}>Off</option>
+      <option value="1" {% if settings.get('maintenance') == '1' %}selected{% endif %}>On</option>
+    </select>
+  </div>
+
+  <h2>Logo (اللوجو)</h2>
+  <div class="form-group">
+    <label>Logo Type</label>
+    <select name="logo_type" id="logo_type">
+      <option value="preset" {% if settings.get('logo_type') == 'preset' %}selected{% endif %}>Preset icons</option>
+      <option value="emoji" {% if settings.get('logo_type') == 'emoji' %}selected{% endif %}>Emoji</option>
+      <option value="upload" {% if settings.get('logo_type') == 'upload' %}selected{% endif %}>Upload image</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Preset</label>
+    <div class="logo-presets">
+      {% for p in ['tag', 'bag', 'star', 'percent', 'cart', 'gift'] %}
+      <label class="logo-preset-opt">
+        <input type="radio" name="logo_preset" value="{{ p }}" {% if settings.get('logo_preset', 'tag') == p %}checked{% endif %}>
+        <img src="/static/img/logos/{{ p }}.svg" alt="{{ p }}" width="40" height="40">
+        <span>{{ p }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Emoji (if type = emoji)</label>
+    <input type="text" name="logo_emoji" value="{{ settings.get('logo_emoji', '🏷️') }}" maxlength="8" style="font-size:1.5rem;width:80px">
+  </div>
+  <div class="form-group">
+    <label>Upload logo (PNG/JPG/SVG/WebP)</label>
+    <input type="file" name="logo_file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif">
+    {% if settings.get('logo_path') %}
+    <p class="hint">Current: <img src="/static/{{ settings.get('logo_path') }}" alt="" style="height:32px;vertical-align:middle"></p>
+    {% endif %}
+  </div>
+
+  <h2>Domain & HTTPS</h2>
+  <p class="hint">حط الدومين والـ IP، والنظام يولّد إعدادات Nginx جاهزة تحت.</p>
+  <div class="form-group">
+    <label>Public Domain (مثال: deals.example.com)</label>
+    <input type="text" name="public_domain" value="{{ settings.get('public_domain', '') }}" placeholder="yourdomain.com">
+  </div>
+  <div class="form-group">
+    <label>Server IP (أو 127.0.0.1 لو نفس الجهاز)</label>
+    <input type="text" name="server_ip" value="{{ settings.get('server_ip', '') }}" placeholder="127.0.0.1">
+  </div>
+  <div class="form-group">
+    <label>Force HTTPS</label>
+    <select name="force_https">
+      <option value="1" {% if settings.get('force_https') == '1' %}selected{% endif %}>Yes (https://)</option>
+      <option value="0" {% if settings.get('force_https') != '1' %}selected{% endif %}>No (http://)</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Current Site URL</label>
+    <input type="text" name="site_url" value="{{ settings.get('site_url', '') }}" readonly>
+  </div>
+  {% if nginx_snippet %}
+  <div class="form-group">
+    <label>Nginx config (انسخه على السيرفر)</label>
+    <textarea rows="18" readonly class="code-block" onclick="this.select()">{{ nginx_snippet }}</textarea>
+  </div>
+  {% endif %}
+
+  <h2>Developer / Footer</h2>
+  <div class="form-group">
+    <label>Developer Name</label>
+    <input type="text" name="developer_name" value="{{ settings.get('developer_name', '') }}">
+  </div>
+  <div class="form-group">
+    <label>Developer URL</label>
+    <input type="url" name="developer_url" value="{{ settings.get('developer_url', '') }}">
+  </div>
+  <div class="form-group">
+    <label>Extra Footer Text</label>
+    <input type="text" name="footer_text" value="{{ settings.get('footer_text', '') }}">
+  </div>
+  <div class="form-group">
+    <label>Contact Telegram</label>
+    <input type="text" name="contact_telegram" value="{{ settings.get('contact_telegram', '') }}">
+  </div>
+
+  <h2>Telegram Bot (contact form → Telegram)</h2>
+  <div class="form-group">
+    <label>Bot Token</label>
+    <input type="text" name="telegram_bot_token" value="{{ settings.get('telegram_bot_token', '') }}">
+  </div>
+  <div class="form-group">
+    <label>Chat ID</label>
+    <input type="text" name="telegram_chat_id" value="{{ settings.get('telegram_chat_id', '') }}">
+  </div>
+
+  
+  <h2>محتوى الإشعارات (عند منتج جديد)</h2>
+  <p class="hint">تحكّم في شكل إشعار المنتج. يُرسل الإشعار لكل مشتركي OneSignal عند إضافة منتج جديد.</p>
+  <div class="form-group">
+    <label>عنوان الإشعار (فارغ = افتراضي: منتج جديد)</label>
+    <input type="text" name="notif_title" value="{{ settings.get('notif_title', '') }}" placeholder="منتج جديد!">
+  </div>
+  <div class="form-group checks">
+    <label><input type="checkbox" name="notif_include_title" value="1" {% if settings.get('notif_include_title', '1') == '1' %}checked{% endif %}> إظهار اسم المنتج</label>
+    <label><input type="checkbox" name="notif_include_price" value="1" {% if settings.get('notif_include_price', '1') == '1' %}checked{% endif %}> إظهار السعر</label>
+    <label><input type="checkbox" name="notif_include_discount" value="1" {% if settings.get('notif_include_discount', '1') == '1' %}checked{% endif %}> إظهار الخصم</label>
+  </div>
+  <div class="form-group">
+    <label>نص إضافي ثابت في الإشعار</label>
+    <input type="text" name="notif_body_extra" value="{{ settings.get('notif_body_extra', '') }}" placeholder="سارع قبل نفاذ الكمية">
+  </div>
+  <div class="form-group">
+    <label>صوت عند ظهور إشعار والصفحة مفتوحة</label>
+    <select name="notif_sound">
+      <option value="1" {% if settings.get('notif_sound', '1') == '1' %}selected{% endif %}>نعم</option>
+      <option value="0" {% if settings.get('notif_sound') == '0' %}selected{% endif %}>لا</option>
+    </select>
+  </div>
+
+<h2>OneSignal</h2>
+  <p class="hint">الإشعارات تُرسل عبر OneSignal. ضع <code>ONESIGNAL_APP_ID</code> و <code>ONESIGNAL_REST_API_KEY</code> في متغيرات البيئة (Railway). يمكن تجاوز App ID هنا.</p>
+  <div class="form-group">
+    <label>OneSignal App ID (اختياري — يُفضّل من البيئة)</label>
+    <input type="text" name="onesignal_app_id" value="{{ settings.get('onesignal_app_id', '') }}" placeholder="من لوحة OneSignal">
+  </div>
+
+  <button type="submit" class="btn btn-primary">Save Settings</button>
+</form>
+{% endblock %}

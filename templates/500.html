@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}500{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container narrow text-center">
+    <h1>500</h1>
+    <p>{% if lang == 'ar' %}خطأ في الخادم{% else %}Server error{% endif %}</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">{{ t('home') }}</a>
+  </div>
+</section>
+{% endblock %}

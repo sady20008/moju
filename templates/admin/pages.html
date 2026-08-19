@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Pages{% endblock %}
+{% block content %}
+<h1>Static Pages</h1>
+<table class="admin-table">
+  <thead>
+    <tr><th>Slug</th><th>Title AR</th><th>Title EN</th><th>Published</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for p in pages %}
+    <tr>
+      <td>{{ p.slug }}</td>
+      <td>{{ p.title_ar }}</td>
+      <td>{{ p.title_en }}</td>
+      <td>{{ 'Yes' if p.is_published else 'No' }}</td>
+      <td><a href="{{ url_for('admin_page_edit', pid=p.id) }}" class="btn btn-xs">Edit</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

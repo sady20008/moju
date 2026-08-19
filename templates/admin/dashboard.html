@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.products }}</div>
+    <div class="stat-label">Total Products</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.active_products }}</div>
+    <div class="stat-label">Active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ stats.messages }}</div>
+    <div class="stat-label">Unread Messages</div>
+  </div>
+</div>
+
+<h2>Recent Products</h2>
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Title</th>
+      <th>Price</th>
+      <th>Discount</th>
+      <th>Cairo Time</th>
+      <th>Active</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in recent %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.title[:60] }}{% if p.title|length > 60 %}…{% endif %}</td>
+      <td>{{ p.price or '—' }}</td>
+      <td>{% if p.discount %}{{ p.discount }}%{% else %}—{% endif %}</td>
+      <td>{{ p.format_cairo_time() }}</td>
+      <td>{{ 'Yes' if p.is_active else 'No' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No products yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

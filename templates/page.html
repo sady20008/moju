@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if lang == 'ar' %}{{ page.title_ar }}{% else %}{{ page.title_en }}{% endif %} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container narrow prose">
+    <h1>{% if lang == 'ar' %}{{ page.title_ar }}{% else %}{{ page.title_en }}{% endif %}</h1>
+    <div class="page-content">
+      {% if lang == 'ar' %}{{ page.content_ar|safe }}{% else %}{{ page.content_en|safe }}{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <article class="product-detail">
+      <div class="product-detail-image">
+        <img src="{{ product.get_image_url() }}" alt="{{ product.title }}" onerror="this.src='/static/img/placeholder.svg'">
+      </div>
+      <div class="product-detail-info">
+        <h1>{{ product.title }}</h1>
+        <div class="product-meta large">
+          {% if product.price %}
+          <span class="price">{{ product.price }} <small>{{ t('egp') }}</small></span>
+          {% endif %}
+          {% if product.discount %}
+          <span class="badge discount">-{{ product.discount }}%</span>
+          {% endif %}
+        </div>
+        <p class="product-time">
+          <strong>{{ t('published_at') }}:</strong>
+          <time datetime="{{ product.published_at.isoformat() if product.published_at else '' }}">
+            {{ product.format_cairo_time() }}
+          </time>
+          <span class="tz">(Africa/Cairo)</span>
+        </p>
+        <a href="{{ product.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+          {{ t('view_product') }} ↗
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

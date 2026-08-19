@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>{{ site_name }}</h1>
+    <p class="hero-sub">{{ t('footer_desc') }}</p>
+    <div class="live-indicator" id="live-indicator" title="Real-time">
+      <span class="live-dot"></span>
+      <span>{{ t('live') }}</span>
+    </div>
+    <div class="search-bar">
+      <input type="search" id="search-input" placeholder="{{ t('search_placeholder') }}" autocomplete="off">
+      <button type="button" id="search-btn" class="btn btn-primary">🔍</button>
+    </div>
+    <div class="filters">
+      <button type="button" class="filter-btn active" data-sort="latest">{{ t('latest') }}</button>
+      <button type="button" class="filter-btn" data-sort="discount">{{ t('filter_discount') }}</button>
+      <button type="button" class="filter-btn" data-min-discount="50">50%+</button>
+      <button type="button" class="filter-btn" data-min-discount="70">70%+</button>
+    </div>
+  </div>
+</section>
+
+<section class="products-section">
+  <div class="container">
+    <div id="products-grid" class="products-grid">
+      {% for p in products %}
+      <article class="product-card" data-id="{{ p.id }}" data-url="{{ p.url }}">
+        <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer" class="product-link">
+          <div class="product-image-wrap">
+            <img src="{{ p.get_image_url() }}" alt="{{ p.title }}" loading="lazy" onerror="this.src='/static/img/placeholder.svg'">
+            {% if p.discount %}
+            <span class="badge discount">-{{ p.discount }}%</span>
+            {% endif %}
+            {% if p.is_featured %}
+            <span class="badge featured">{{ t('featured') }}</span>
+            {% endif %}
+          </div>
+          <div class="product-body">
+            <h3 class="product-title">{{ p.title }}</h3>
+            <div class="product-meta">
+              {% if p.price %}
+              <span class="price">{{ p.price }} <small>{{ t('egp') }}</small></span>
+              {% endif %}
+            </div>
+            <div class="product-time" title="{{ p.format_cairo_time() }}">
+              <time datetime="{{ p.published_at.isoformat() if p.published_at else '' }}">
+                🕒 {{ p.format_cairo_time() }}
+              </time>
+            </div>
+          </div>
+        </a>
+        <div class="product-actions">
+          <a href="{{ p.url }}" target="_blank" rel="noopener" class="btn btn-primary btn-block">{{ t('view_product') }}</a>
+        </div>
+      </article>
+      {% else %}
+      <div class="empty-state" id="empty-state">
+        <p>{{ t('no_products') }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if pagination and pagination.pages > 1 %}
+    <nav class="pagination" id="pagination" aria-label="Pagination">
+      {% if pagination.has_prev %}
+      <a class="btn btn-outline" href="?page={{ pagination.prev_num }}">{{ t('prev_page') }}</a>
+      {% else %}
+      <span class="btn btn-outline disabled">{{ t('prev_page') }}</span>
+      {% endif %}
+      <span class="page-info">
+        {{ t('page') }} {{ pagination.page }} {{ t('of') }} {{ pagination.pages }}
+      </span>
+      {% if pagination.has_next %}
+      <a class="btn btn-outline" href="?page={{ pagination.next_num }}">{{ t('next_page') }}</a>
+      {% else %}
+      <span class="btn btn-outline disabled">{{ t('next_page') }}</span>
+      {% endif %}
+    </nav>
+    {% endif %}
+    <div id="js-pagination" class="pagination" style="display:none;"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/products.js" defer></script>
+{% endblock %}

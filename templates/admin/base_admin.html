@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} — {{ site_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+  {% if current_user.is_authenticated %}
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">{{ site_name }}</div>
+    <nav>
+      <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('admin_products') }}" class="{% if 'product' in (request.endpoint or '') %}active{% endif %}">Products</a>
+      <a href="{{ url_for('admin_messages') }}" class="{% if 'message' in (request.endpoint or '') %}active{% endif %}">Messages</a>
+      <a href="{{ url_for('admin_pages') }}" class="{% if 'page' in (request.endpoint or '') %}active{% endif %}">Pages</a>
+      <a href="{{ url_for('admin_settings') }}">Settings</a>
+      <a href="{{ url_for('admin_change_password') }}">Password</a>
+      <a href="{{ url_for('index') }}" target="_blank">View Site ↗</a>
+      <a href="{{ url_for('admin_logout') }}" class="logout">Logout</a>
+    </nav>
+  </aside>
+  {% endif %}
+  <div class="admin-main {% if not current_user.is_authenticated %}full{% endif %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="admin-flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+  <script src="/static/js/admin.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

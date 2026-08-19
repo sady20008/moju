@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f97316">
+  <meta name="description" content="{{ site_name }} - {{ t('footer_desc') }}">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="{% if logo_url %}{{ logo_url }}{% else %}/static/img/favicon.svg{% endif %}">
+  <link rel="apple-touch-icon" href="/static/img/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="lang-{{ lang }}">
+  <!-- Notification prompt banner -->
+  <div id="notif-banner" class="notif-banner hidden" role="dialog" aria-live="polite">
+    <div class="notif-banner-inner">
+      <div class="notif-icon">🔔</div>
+      <div class="notif-text">
+        <strong>{{ t('enable_notifications') }}</strong>
+        <span>{{ t('enable_notifications_msg') }}</span>
+      </div>
+      <div class="notif-actions">
+        <button type="button" id="notif-enable-btn" class="btn btn-primary btn-sm">{{ t('enable_now') }}</button>
+        <button type="button" id="notif-later-btn" class="btn btn-ghost btn-sm">{{ t('later') }}</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="logo">
+        {% if logo_type == 'emoji' %}
+          <span class="logo-icon">{{ logo_emoji }}</span>
+        {% elif logo_url %}
+          <img src="{{ logo_url }}" alt="" class="logo-img" width="36" height="36">
+        {% else %}
+          <img src="/static/img/logos/tag.svg" alt="" class="logo-img" width="36" height="36">
+        {% endif %}
+        <span class="logo-text">{{ site_name }}</span>
+      </a>
+      <nav class="main-nav" id="main-nav">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">{{ t('home') }}</a>
+        <a href="{{ url_for('contact_page') }}" class="{% if request.endpoint == 'contact_page' %}active{% endif %}">{{ t('contact') }}</a>
+        <a href="{{ url_for('static_page', slug='about') }}">{{ t('about') }}</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" id="notif-header-btn" class="notif-header-btn" title="{{ t('enable_notifications') }}">
+          <span class="notif-bell">🔔</span>
+          <span class="notif-label" id="notif-label">{{ t('notifications_off') }}</span>
+        </button>
+        <div class="lang-switch">
+          <a href="{{ url_for('set_lang', lang='ar') }}" class="{% if lang == 'ar' %}active{% endif %}" title="العربية">ع</a>
+          <a href="{{ url_for('set_lang', lang='en') }}" class="{% if lang == 'en' %}active{% endif %}" title="English">EN</a>
+        </div>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-container">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">
+            {% if logo_type == 'emoji' %}
+              <span class="logo-icon">{{ logo_emoji }}</span>
+            {% elif logo_url %}
+              <img src="{{ logo_url }}" alt="" class="logo-img" width="32" height="32">
+            {% else %}
+              <img src="/static/img/logos/tag.svg" alt="" class="logo-img" width="32" height="32">
+            {% endif %}
+            <span class="logo-text">{{ site_name }}</span>
+          </div>
+          <p>{{ t('footer_desc') }}</p>
+        </div>
+        <div class="footer-links">
+          <h4>{{ t('products') }}</h4>
+          <a href="{{ url_for('index') }}">{{ t('home') }}</a>
+          <a href="{{ url_for('contact_page') }}">{{ t('contact') }}</a>
+        </div>
+        <div class="footer-links">
+          <h4>{{ t('about') }}</h4>
+          <a href="{{ url_for('static_page', slug='about') }}">{{ t('about') }}</a>
+          <a href="{{ url_for('static_page', slug='privacy') }}">{{ t('privacy') }}</a>
+          <a href="{{ url_for('static_page', slug='terms') }}">{{ t('terms') }}</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© {{ cairo_now[:4] }} {{ site_name }}. {{ t('all_rights') }}</p>
+        <p class="developer">
+          {{ t('developer') }}
+          {% if developer_url and developer_url != '#' %}
+            — <a href="{{ developer_url }}" target="_blank" rel="noopener">{{ developer_name }}</a>
+          {% else %}
+            — {{ developer_name }}
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    window.SITE_CONFIG = {
+      lang: "{{ lang }}",
+      onesignalAppId: "{{ onesignal_app_id }}",
+      perPage: {{ products_per_page }},
+      t: {
+        enable_notifications: {{ t('enable_notifications')|tojson }},
+        notifications_enabled: {{ t('notifications_enabled')|tojson }},
+        notifications_denied: {{ t('notifications_denied')|tojson }},
+        notifications_on: {{ t('notifications_on')|tojson }},
+        notifications_off: {{ t('notifications_off')|tojson }},
+        new_product: {{ t('new_product')|tojson }},
+        product_updated: {{ t('product_updated')|tojson }},
+        load_more: {{ t('load_more')|tojson }},
+        no_products: {{ t('no_products')|tojson }},
+        message_sent: {{ t('message_sent')|tojson }},
+        view_product: {{ t('view_product')|tojson }},
+        featured: {{ t('featured')|tojson }},
+        egp: {{ t('egp')|tojson }},
+        prev_page: {{ t('prev_page')|tojson }},
+        next_page: {{ t('next_page')|tojson }},
+        page: {{ t('page')|tojson }},
+        of: {{ t('of')|tojson }},
+        new_badge: {{ t('new_badge')|tojson }},
+        live: {{ t('live')|tojson }},
+      }
+    };
+  </script>
+  {% if onesignal_app_id %}
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function (OneSignal) {
+      // Remove old non-OneSignal service workers (fix with /sw.js breaks mobile)
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const reg of regs) {
+            const url = (reg.active && reg.active.scriptURL) ||
+                        (reg.installing && reg.installing.scriptURL) ||
+                        (reg.waiting && reg.waiting.scriptURL) || "";
+            if (url && url.indexOf("OneSignal") === -1) {
+              await reg.unregister();
+              console.log("[SW] unregistered", url);
+            }
+          }
+        }
+      } catch (e) { console.warn("[SW] cleanup", e); }
+
+      await OneSignal.init({
+        appId: "{{ onesignal_app_id }}",
+        allowLocalhostAsSecureOrigin: true,
+        serviceWorkerPath: "/OneSignalSDKWorker.js",
+        serviceWorkerUpdaterPath: "/OneSignalSDKUpdaterWorker.js",
+        serviceWorkerParam: { scope: "/" },
+        notifyButton: { enable: false },
+        autoResubscribe: true
+      });
+      window.OneSignal = OneSignal;
+      window.__oneSignalReady = true;
+      document.dispatchEvent(new Event("onesignal-ready"));
+    });
+  </script>
+  {% endif %}
+  <script src="/static/js/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

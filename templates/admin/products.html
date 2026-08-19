@@ -1,0 +1,76 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Products</h1>
+<form method="post" action="{{ url_for('admin_products_delete_all') }}" class="danger-zone"
+      onsubmit="return confirm('مسح كل المنتجات؟ اكتب DELETE للتأكيد في الحقل') && true;">
+  <label>مسح كل المنتجات:</label>
+  <input type="text" name="confirm" placeholder="اكتب DELETE" required pattern="DELETE" style="width:120px">
+  <button type="submit" class="btn btn-danger">Delete ALL products</button>
+</form>
+
+<form method="get" class="search-form">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search...">
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Image</th>
+      <th>Title</th>
+      <th>Price</th>
+      <th>Disc%</th>
+      <th>Cairo Time</th>
+      <th>Views</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in pagination.items %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>
+        <img src="{{ p.get_image_url() }}" alt="" class="thumb" onerror="this.src='/static/img/placeholder.svg'">
+      </td>
+      <td class="title-cell">{{ p.title[:50] }}{% if p.title|length > 50 %}…{% endif %}</td>
+      <td>{{ p.price or '-' }}</td>
+      <td>{{ p.discount or '-' }}</td>
+      <td class="time-cell">{{ p.format_cairo_time() }}</td>
+      <td>{{ p.views }}</td>
+      <td>
+        <button class="btn btn-xs toggle-active" data-id="{{ p.id }}" data-active="{{ 1 if p.is_active else 0 }}">
+          {{ 'Active' if p.is_active else 'Off' }}
+        </button>
+        <button class="btn btn-xs toggle-feature" data-id="{{ p.id }}">
+          {{ '★' if p.is_featured else '☆' }}
+        </button>
+      </td>
+      <td>
+        <a href="{{ url_for('admin_product_edit', pid=p.id) }}" class="btn btn-xs">Edit</a>
+        <form method="post" action="{{ url_for('admin_product_delete', pid=p.id) }}" style="display:inline" onsubmit="return confirm('Delete?')">
+          <button type="submit" class="btn btn-xs btn-danger">Del</button>
+        </form>
+        <a href="{{ p.url }}" target="_blank" class="btn btn-xs">↗</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">No products</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<div class="pagination">
+  {% if pagination.has_prev %}
+  <a href="{{ url_for('admin_products', page=pagination.prev_num, q=q) }}">← Prev</a>
+  {% endif %}
+  <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+  {% if pagination.has_next %}
+  <a href="{{ url_for('admin_products', page=pagination.next_num, q=q) }}">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

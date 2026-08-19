@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Edit Page{% endblock %}
+{% block content %}
+<h1>Edit: {{ page.slug }}</h1>
+<form method="post" class="admin-form">
+  <div class="form-row">
+    <div class="form-group">
+      <label>Title (AR)</label>
+      <input type="text" name="title_ar" value="{{ page.title_ar }}" required>
+    </div>
+    <div class="form-group">
+      <label>Title (EN)</label>
+      <input type="text" name="title_en" value="{{ page.title_en }}" required>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Content (AR) — HTML allowed</label>
+    <textarea name="content_ar" rows="10">{{ page.content_ar or '' }}</textarea>
+  </div>
+  <div class="form-group">
+    <label>Content (EN) — HTML allowed</label>
+    <textarea name="content_en" rows="10">{{ page.content_en or '' }}</textarea>
+  </div>
+  <div class="form-group">
+    <label><input type="checkbox" name="is_published" {% if page.is_published %}checked{% endif %}> Published</label>
+  </div>
+  <button type="submit" class="btn btn-primary">Save</button>
+  <a href="{{ url_for('admin_pages') }}" class="btn btn-ghost">Cancel</a>
+</form>
+{% endblock %}
